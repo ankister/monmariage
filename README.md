@@ -60,7 +60,7 @@ de toute façon pour respecter l'exigence « facile à prendre en main » ; l'in
   option désactivable dans Contenu) et une **question anti-robot** (addition, vérifiée par le serveur, sans service tiers)
   doit être résolue
 - Programme : mairie, église, **séance photos**, réception ou autre lieu
-- **Jeux** (`/jeux/`) : « Hugo est en retard » et « Hugo en cavale », avec **tableaux d'honneur partagés** entre tous les invités
+- **Jeux** (`/jeux/`) : « … est en retard » et « … en cavale » (prénoms du marié et de la mariée réglés dans `.env` : `PRENOM_MARIE`, `PRENOM_MARIEE`), avec **tableaux d'honneur partagés** entre tous les invités
   (enregistrés par le serveur), bouton « Jeux » dans le menu et bouton de retour vers le site
 - **Questions fréquentes** (FAQ) en accordéon, entrée « FAQ » dans le menu ; masquée tant qu'aucune question n'a de réponse
 - **Page « Dormir sur place »** (`/dormir-sur-place/`) : plan interactif du lieu de réception
@@ -278,7 +278,7 @@ Les ports 80 et 443 de la box doivent être redirigés vers NPM (normalement dé
 Onglet **Details**
 - Domain Names : `votre-domaine.fr` et `www.votre-domaine.fr`
 - Scheme : `http`
-- Forward Hostname / IP : IP du serveur qui fait tourner le site (ex. `192.0.2.10`)
+- Forward Hostname / IP : IP du serveur qui fait tourner le site (ex. `<IP_DU_SERVEUR>`)
   — ou `monmariage-web` si NPM est sur le même réseau Docker que le site
 - Forward Port : `8095` (valeur de `WEB_PORT`) — ou `80` si vous utilisez le nom du conteneur
 - ☑ Block Common Exploits
@@ -297,12 +297,12 @@ Facultatif — réserver l'admin au réseau local (ajouter dans **Advanced**) :
 
 ```nginx
 location /admin/ {
-    allow 192.0.2.0/24;
+    allow <RESEAU_LOCAL>;   # votre réseau local, au format adresse/masque
     deny all;
     include conf.d/include/proxy.conf;
 }
 location /api/admin/ {
-    allow 192.0.2.0/24;
+    allow <RESEAU_LOCAL>;   # votre réseau local, au format adresse/masque
     deny all;
     include conf.d/include/proxy.conf;
 }
@@ -360,7 +360,7 @@ la politique de sécurité du site reste stricte, l'adresse de votre Umami n'est
 et le suivi n'est pas bloqué par les bloqueurs de publicité courants. L'administration n'est jamais suivie.
 
 > Comme c'est le serveur du site qui contacte Umami, vous pouvez indiquer une **adresse du réseau local**
-> (ex. `http://192.0.2.10:3001/script.js`) si l'adresse publique ne fonctionne pas depuis Docker
+> (ex. `http://<IP_DU_SERVEUR>:3001/script.js`) si l'adresse publique ne fonctionne pas depuis Docker
 > (problème de « hairpin NAT »). « Tester la connexion » vous le dira.
 
 ## 6. Sauvegardes
