@@ -8,15 +8,15 @@ function defaultContent() {
   return {
     couple: 'Léa & Hugo',
     // Date et heure locales (fuseau ci-dessous) du début de la cérémonie
-    date: '2027-06-19T14:30',
+    date: '2030-06-15T14:30',
     timezone: 'Europe/Paris',
     duration_hours: 12, // utilisé pour le fichier agenda .ics
-    rsvp_deadline: '2028-06-30',
+    rsvp_deadline: '2030-04-30',
     welcome:
       "Nous avons la joie de vous annoncer notre mariage ! Vous trouverez sur ce site toutes les informations pratiques : programme, lieux, menu et hébergements. Merci de nous confirmer votre présence avant la date limite.",
     contact_email: 'contact@exemple.fr',
     contact_phone: '',
-    nights: ['Vendredi 18 août', 'Samedi 19 juin', 'Dimanche 20 août'],
+    nights: ['Vendredi 14 juin', 'Samedi 15 juin', 'Dimanche 16 juin'],
     theme: {
       title: 'Champêtre chic',
       description:
@@ -56,7 +56,7 @@ function defaultContent() {
       open: true,
       venue: 'Domaine de la réception (exemple)',
       intro:
-        'Le lieu de réception, où a lieu la réception, propose des chambres. Choisissez la vôtre sur le plan, puis indiquez vos nuits : vendredi et samedi, ou samedi uniquement.',
+        'Le domaine où a lieu la réception propose des chambres. Choisissez la vôtre sur le plan, puis indiquez vos nuits : vendredi et samedi, ou samedi uniquement.',
       note: 'Les modalités de règlement vous seront communiquées une fois votre réservation validée.',
     },
   };
@@ -66,15 +66,15 @@ function defaultPlaces() {
   return [
     {
       kind: 'mairie', name: 'Mairie (exemple)', address: '00000 Exempleville',
-      lat: 45.7706, lng: 4.8312, time: '14h30', description: 'Cérémonie civile.',
+      lat: 45.7700, lng: 4.8300, time: '14h30', description: 'Cérémonie civile.',
     },
     {
       kind: 'eglise', name: 'Église (exemple)', address: '00000 Exempleville',
-      lat: 45.7714, lng: 4.8326, time: '15h30', description: 'Cérémonie religieuse.',
+      lat: 45.7712, lng: 4.8330, time: '15h30', description: 'Cérémonie religieuse.',
     },
     {
       kind: 'salle', name: 'Salle de réception (exemple)', address: '00000 Exempleville',
-      lat: 45.7650, lng: 4.8500, time: '18h00', description: "Vin d'honneur, dîner et soirée dansante.",
+      lat: 45.7630, lng: 4.8480, time: '18h00', description: "Vin d'honneur, dîner et soirée dansante.",
     },
   ];
 }
@@ -83,17 +83,17 @@ function defaultGites() {
   return [
     {
       name: 'Gîte des Tilleuls (exemple)', address: '00000 Exempleville',
-      lat: 45.7630, lng: 4.8550, capacity: 10, price: '35 € / pers. / nuit', contact: '06 00 00 00 00',
+      lat: 45.7600, lng: 4.8520, capacity: 10, price: '35 € / pers. / nuit', contact: '06 00 00 00 00',
       url: '', description: 'À 5 minutes à pied de la salle. Draps fournis.', bookable: 1,
     },
     {
       name: 'La Grange (exemple)', address: '00000 Exempleville',
-      lat: 45.7700, lng: 4.8400, capacity: 6, price: '40 € / pers. / nuit', contact: 'lagrange@example.com',
+      lat: 45.7660, lng: 4.8410, capacity: 6, price: '40 € / pers. / nuit', contact: 'lagrange@example.com',
       url: '', description: 'Petit-déjeuner inclus.', bookable: 1,
     },
     {
       name: 'Hôtel du Centre (exemple)', address: '00000 Exempleville',
-      lat: 45.7720, lng: 4.8290, capacity: 20, price: 'à partir de 75 € / chambre', contact: '05 00 00 00 00',
+      lat: 45.7725, lng: 4.8290, capacity: 20, price: 'à partir de 75 € / chambre', contact: '05 00 00 00 00',
       url: 'https://example.com', description: 'Réservation directement auprès de l’hôtel.', bookable: 0,
     },
   ];
