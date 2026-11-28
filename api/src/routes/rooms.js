@@ -9,7 +9,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const express = require('express');
-const { db, MEDIA_DIR, getContent, getPrivate, roomsWithStatus, bookingAmount } = require('../db');
+const { db, MEDIA_DIR, getContent, getPrivate, setPrivate, roomsWithStatus, bookingAmount } = require('../db');
 const { HttpError, str, int, oneOf, email, rateLimit, toCsv, imageType } = require('../util');
 const { verifyCaptcha } = require('../captcha');
 const mailer = require('../mailer');
@@ -39,6 +39,64 @@ function price(v) {
 }
 
 /* =========================================================
+   Plan du bâtiment (stocké en base, jamais dans le code publié)
+   ========================================================= */
+const FLOORS = ['rdc', 'etage'];
+const ZONE_KINDS = ['common', 'hall', 'tech', 'bath', 'stair', 'kitchen'];
+const LABEL_STYLES = ['plain', 'spaced', 'strong', 'bath', 'kitchen'];
+const BED_ICONS = ['double', 'double2', 'twin', 'double+single', 'double+child', 'double+baby', 'dorm5'];
+
+/** Nombre borné (coordonnées du plan) ; erreur 400 si invalide. */
+function coord(v, min, max, what) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < min || n > max) throw new HttpError(400, `Plan : ${what} invalide.`);
+  return Math.round(n * 10) / 10;
+}
+
+/** Vérifie et nettoie un plan importé (seuls les éléments connus sont gardés). */
+function cleanLayout(raw) {
+  if (!raw || typeof raw !== 'object' || !raw.floors || typeof raw.floors !== 'object') {
+    throw new HttpError(400, 'Plan : fichier non reconnu (il manque « floors »).');
+  }
+  const floors = {};
+  for (const f of FLOORS) {
+    const list = Array.isArray(raw.floors[f]) ? raw.floors[f] : [];
+    if (list.length > 400) throw new HttpError(400, 'Plan : trop d’éléments.');
+    floors[f] = list.map((e, i) => {
+      const where = `élément ${i + 1} (${f})`;
+      const front = e && e.front ? { front: true } : {};
+      switch (e && e.type) {
+        case 'zone':
+          return { type: 'zone', kind: oneOf(e.kind, ZONE_KINDS, 'common'), x: coord(e.x, 0, 1000, where), y: coord(e.y, 0, 430, where),
+            w: coord(e.w, 1, 1000, where), h: coord(e.h, 1, 430, where), ...front };
+        case 'label':
+          return { type: 'label', x: coord(e.x, 0, 1000, where), y: coord(e.y, 0, 430, where), text: str(e.text, 40),
+            style: oneOf(e.style, LABEL_STYLES, 'plain'), size: coord(e.size ?? 10, 4, 30, where), ...front };
+        case 'steps':
+          return { type: 'steps', x: coord(e.x, 0, 1000, where), w: coord(e.w, 1, 1000, where),
+            ys: (Array.isArray(e.ys) ? e.ys : []).slice(0, 60).map((y) => coord(y, 0, 430, where)), ...front };
+        case 'entry':
+          return { type: 'entry', x: coord(e.x, 0, 1000, where), y: coord(e.y, 0, 430, where),
+            dir: oneOf(e.dir, ['down', 'up'], 'down'), text: str(e.text ?? 'Entrée', 30) };
+        default:
+          throw new HttpError(400, `Plan : ${where} de type inconnu.`);
+      }
+    });
+  }
+  return { version: 1, floors };
+}
+
+/** Plan enregistré (null si aucun : les chambres s'affichent alors sans les parties communes). */
+function getLayout() {
+  try {
+    const raw = getPrivate('onsite_layout');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+/* =========================================================
    Routes publiques
    ========================================================= */
 const publicRouter = express.Router();
@@ -48,6 +106,7 @@ publicRouter.get('/rooms', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({
     onsite: content.onsite,
+    layout: getLayout(),
     nights: nightLabels(content),
     stay: stayInfo(content),
     priority: priorityInfo(content),
@@ -148,7 +207,69 @@ const adminRouter = express.Router();
 
 adminRouter.get('/rooms', (req, res) => {
   const c = getContent();
-  res.json({ rooms: roomsWithStatus(), nights: nightLabels(c), stay: stayInfo(c), priority: priorityInfo(c) });
+  res.json({ rooms: roomsWithStatus(), layout: getLayout(), nights: nightLabels(c), stay: stayInfo(c), priority: priorityInfo(c) });
+});
+
+/** Export du plan (parties communes + emplacement des chambres), pour le sauvegarder ou le réimporter. */
+adminRouter.get('/rooms/plan', (req, res) => {
+  const rooms = db.prepare(`SELECT code, name, short_name, floor, area, capacity, beds, bath, private_bath, baby_bed,
+                              description, x, y, w, h, bed_icon FROM rooms ORDER BY sort, id`).all();
+  res.set('Content-Disposition', 'attachment; filename="plan-chambres.json"');
+  res.json({ format: 'monmariage-plan', layout: getLayout(), rooms });
+});
+
+/**
+ * Import d'un plan. Les chambres sont reconnues par leur code :
+ * - chambre existante → seul son emplacement sur le plan est mis à jour (fiche, prix, photos et réservations conservés) ;
+ * - chambre inconnue → créée avec la fiche du fichier ;
+ * - avec replace_rooms, les chambres absentes du fichier et sans réservation sont supprimées.
+ */
+adminRouter.post('/rooms/plan', (req, res) => {
+  const b = req.body || {};
+  const layout = cleanLayout(b.layout);
+  const list = Array.isArray(b.rooms) ? b.rooms : [];
+  if (list.length > 200) throw new HttpError(400, 'Plan : trop de chambres.');
+  const rooms = list.map((r, i) => {
+    const where = `chambre ${i + 1}`;
+    const code = str(r.code, 30);
+    if (!code) throw new HttpError(400, `Plan : ${where} sans code.`);
+    return {
+      code, name: str(r.name, 80) || code, short_name: str(r.short_name, 20) || code,
+      floor: oneOf(r.floor, FLOORS, 'rdc'), area: str(r.area, 30), capacity: int(r.capacity ?? 2, 1, 20, 'Capacité'),
+      beds: str(r.beds, 200), bath: str(r.bath, 200), private_bath: r.private_bath ? 1 : 0, baby_bed: r.baby_bed ? 1 : 0,
+      description: str(r.description, 1500), x: coord(r.x, 0, 1000, where), y: coord(r.y, 0, 430, where),
+      w: coord(r.w, 20, 1000, where), h: coord(r.h, 20, 430, where), bed_icon: oneOf(r.bed_icon, BED_ICONS, 'double'), sort: i,
+    };
+  });
+  const out = { updated: 0, created: 0, removed: 0, kept: 0 };
+  db.transaction(() => {
+    setPrivate('onsite_layout', JSON.stringify(layout));
+    const find = db.prepare('SELECT id FROM rooms WHERE code = ?');
+    const upd = db.prepare('UPDATE rooms SET floor=@floor, x=@x, y=@y, w=@w, h=@h, bed_icon=@bed_icon, sort=@sort WHERE id=@id');
+    const ins = db.prepare(`INSERT INTO rooms (code, name, short_name, floor, area, capacity, beds, bath, private_bath, baby_bed,
+                              description, x, y, w, h, bed_icon, sort)
+                            VALUES (@code, @name, @short_name, @floor, @area, @capacity, @beds, @bath, @private_bath, @baby_bed,
+                              @description, @x, @y, @w, @h, @bed_icon, @sort)`);
+    for (const r of rooms) {
+      const cur = find.get(r.code);
+      if (cur) { upd.run({ ...r, id: cur.id }); out.updated++; } else { ins.run(r); out.created++; }
+    }
+    if (b.replace_rooms && rooms.length) {
+      const codes = new Set(rooms.map((r) => r.code));
+      for (const r of db.prepare('SELECT id, code FROM rooms').all()) {
+        if (codes.has(r.code)) continue;
+        const used = db.prepare('SELECT COUNT(*) AS n FROM room_bookings WHERE room_id = ?').get(r.id).n;
+        if (used) { out.kept++; continue; }
+        for (const p of db.prepare('SELECT filename FROM room_photos WHERE room_id = ?').all(r.id)) {
+          fs.rm(path.join(MEDIA_DIR, p.filename), { force: true }, () => {});
+        }
+        db.prepare('DELETE FROM room_photos WHERE room_id = ?').run(r.id);
+        db.prepare('DELETE FROM rooms WHERE id = ?').run(r.id);
+        out.removed++;
+      }
+    }
+  })();
+  res.json({ ok: true, ...out });
 });
 
 /** Mise à jour partielle : on peut n'envoyer que les prix. */

@@ -23,13 +23,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Aucune donnée personnelle dans les fichiers des images
+        env:
+          # Mots interdits (prénoms, lieux, nom du serveur…), séparés par « | ».
+          # Ils sont dans le secret ANONYMAT_TERMES du dépôt (Settings → Secrets and variables → Actions),
+          # jamais dans le code : la liste elle-même ne doit pas être publiée.
+          TERMES_PRIVES: ${{ secrets.ANONYMAT_TERMES }}
         run: |
-          # Termes interdits (ce fichier reste dans le dépôt privé, il n'est pas copié dans les images)
-          TERMES='lea|hugo|mon-serveur|autre-serveur|exempleville|exemple|exempleville|exemple|exempleville|leaethugo|192\.168\.'
+          TERMES='192\.168\.'
+          if [ -n "$TERMES_PRIVES" ]; then
+            TERMES="$TERMES|$TERMES_PRIVES"
+          else
+            echo "::warning::Secret ANONYMAT_TERMES absent : seules les adresses du réseau local sont vérifiées."
+          fi
           if grep -rniE "$TERMES" api/src api/scripts api/package.json api/Dockerfile api/docker-entrypoint.sh \
                web/public web/templates web/scripts web/Dockerfile web/package.json \
-               README.md .env.example docker-compose.yml deploy --exclude-dir=vendor; then
-            echo "::error::Donnée personnelle trouvée ci-dessus : publication des images annulée."
+               README.md .env.example docker-compose.yml deploy --exclude-dir=vendor > /tmp/trouve.txt; then
+            # Fichier et numéro de ligne seulement : le mot trouvé n'est pas recopié dans le journal
+            cut -d: -f1,2 /tmp/trouve.txt
+            echo "::error::Donnée personnelle trouvée dans les fichiers ci-dessus : publication des images annulée."
             exit 1
           fi
           echo "Aucune donnée personnelle trouvée ✓"

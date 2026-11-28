@@ -298,6 +298,7 @@
   async function load() {
     const data = await api('/rooms');
     state.rooms = data.rooms;
+    window.MMPlan.setLayout(data.layout);
     $(".filter-chip[data-filter=pmr]").hidden = !state.rooms.some((r) => r.pmr); // filtre affiché s’il existe une chambre PMR
     state.nights = data.nights;
     state.stay = data.stay || {};

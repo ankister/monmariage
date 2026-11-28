@@ -17,7 +17,7 @@ const iso = (d) => d.toISOString().slice(0, 10);
 const fmt = (d, opts) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', ...opts }).format(d).replace(/(^|\s)1(?=\s|$)/, '$11er');
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** « vendredi 18 et samedi 19 juin » / « jeudi 17, vendredi 18 et samedi 19 juin » (mois répété s'il change). */
+/** « vendredi 18 et samedi 19 août » / « jeudi 17, vendredi 18 et samedi 19 août » (mois répété s'il change). */
 function joinDays(days) {
   const parts = days.map((d, i) => {
     const next = days[i + 1];
@@ -40,7 +40,7 @@ function stayInfo(content) {
   return {
     nights, short,
     arrival: iso(arrival), departure: iso(departure),
-    label: `${nights > 1 ? 'Nuits du' : 'Nuit du'} ${joinDays(days)}`, // « Nuits du vendredi 18 et samedi 19 juin »
+    label: `${nights > 1 ? 'Nuits du' : 'Nuit du'} ${joinDays(days)}`, // « Nuits du vendredi 18 et samedi 19 août »
     dates: `arrivée le ${fmt(arrival, { weekday: 'long', day: 'numeric', month: 'long' })}, départ le ${fmt(departure, { weekday: 'long', day: 'numeric', month: 'long' })}`,
   };
 }

@@ -152,6 +152,7 @@ Personnes attendues, foyers présents, absents ou sans réponse, taux de répons
 - Photos des chambres envoyées depuis le téléphone : réduites automatiquement et réordonnables.
 - Mention PMR par chambre.
 - **Plan** avec le nom des occupants, montant attendu, export CSV.
+- **Plan de votre lieu** importé depuis un fichier (et exportable pour le sauvegarder). Il reste uniquement dans la base de données du serveur, jamais dans le code : une installation neuve affiche un bâtiment d'exemple.
 
 ![Réservations des chambres](docs/images/admin-chambres.png)
 
@@ -238,7 +239,7 @@ monmariage/
 │   └── src/
 │       ├── server.js               # point d'entrée, CSRF, erreurs
 │       ├── db.js                   # schéma SQLite et migrations
-│       ├── seed.js, rooms-seed.js  # contenu d'exemple, chambres du lieu
+│       ├── seed.js, rooms-seed.js  # contenu d'exemple, chambres et plan d'exemple
 │       ├── access.js               # site réservé aux invités
 │       ├── appearance.js           # thèmes, blocs, barre de menu
 │       ├── stay.js                 # séjour, priorité famille et témoins
@@ -306,7 +307,7 @@ docker compose ps                                 # les deux conteneurs doivent 
 
 ### 4.4 Premier réglage
 
-Au premier lancement, le site contient des lieux, des gîtes et un menu **d'exemple**, marqués « (exemple) »). Remplacez-les dans **Lieux**, **Gîtes** et **Contenu**, puis ajoutez votre liste dans **Invités → Coller une liste**.
+Au premier lancement, le site contient des lieux, des gîtes, un menu et un bâtiment de chambres **d'exemple**, marqués « (exemple) »). Remplacez-les dans **Lieux**, **Gîtes** et **Contenu**, puis ajoutez votre liste dans **Invités → Coller une liste**.
 
 ---
 
@@ -375,6 +376,7 @@ location /api/admin/ {
 | Ajouter ma liste d'invités | **Invités → Coller une liste** (un nom par ligne, `Nom;2` pour 2 adultes) |
 | Noter une réponse reçue par téléphone | **Invités → toucher le nom → Réponse** |
 | Donner les chiffres au traiteur | **Accueil**, ou **Invités → Exporter (Excel)** |
+| Mettre le plan de votre lieu à la place du plan d'exemple | **Chambres → Plan → ⬆ Importer un plan** (fichier JSON ; « ⬇ Exporter le plan » en fait une sauvegarde) |
 | Fixer le prix des chambres | **Chambres → Chambres & prix** (par chambre ou par lit ; total en bas de la liste) |
 | Régler le nombre de nuits du séjour | **Contenu → Dormir sur place** |
 | Réserver les chambres en priorité à la famille et aux témoins | Cochez **⭐ prioritaire** sur les invités, puis activez la priorité et sa date de fin dans **Contenu → Dormir sur place**. Acceptez ensuite les demandes en liste d'attente dans **Chambres** |

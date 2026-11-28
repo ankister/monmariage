@@ -42,7 +42,8 @@
      Vue principale
      ========================================================= */
   async function roomsView() {
-    const [{ rooms, nights, stay, priority }, bookings] = await Promise.all([A.call('/admin/rooms'), A.call('/admin/room-bookings')]);
+    const [{ rooms, layout, nights, stay, priority }, bookings] = await Promise.all([A.call('/admin/rooms'), A.call('/admin/room-bookings')]);
+    window.MMPlan.setLayout(layout);
     stayInfo = stay;
     const active = bookings.filter((b) => b.status !== 'cancelled' && b.status !== 'waitlist');
     const waiting = bookings.filter((b) => b.status === 'waitlist').length;
@@ -305,7 +306,7 @@
           </div>
           <label class="field">Adresse de réponse <small class="muted">(facultatif : si différente de l’expédition)</small>
             <input name="reply_to" type="email" value="${esc(smtp.reply_to)}"></label>
-          <div class="row-actions">
+          <div class="actions">
             <button class="btn btn-primary" type="submit">Enregistrer</button>
             ${smtp.has_pass ? '<button class="btn btn-ghost btn-small" type="button" id="smtp-clear">Effacer le mot de passe</button>' : ''}
           </div>
@@ -511,7 +512,18 @@
       </div>
       <div class="panel plan-panel"><div class="plan-scroll"><div id="admin-plan"></div></div>
         <ul class="legend"><li><span class="lg lg-free"></span>Libre</li><li><span class="lg lg-taken"></span>Réservée</li></ul>
-        <p class="muted small">Touchez une chambre pour modifier sa fiche, ses prix et ses photos.</p></div>`;
+        <p class="muted small">Touchez une chambre pour modifier sa fiche, ses prix et ses photos.</p></div>
+      <div class="panel">
+        <h3>Plan du bâtiment</h3>
+        <p class="muted small">Le plan (couloirs, sanitaires, emplacement des chambres) est enregistré uniquement dans la base
+          de données de votre serveur. Exportez-le pour le sauvegarder ; importez un fichier pour remplacer le plan d’exemple
+          par celui de votre lieu. Les fiches, prix, photos et réservations des chambres existantes sont conservés.</p>
+        <div class="row-actions">
+          <button class="btn btn-ghost" type="button" id="plan-export">⬇ Exporter le plan</button>
+          <label class="btn btn-ghost">⬆ Importer un plan<input type="file" id="plan-import" accept=".json,application/json" hidden></label>
+        </div>
+        <label class="check small" style="margin-top:.7rem"><input type="checkbox" id="plan-replace"> Supprimer les chambres absentes du fichier (sauf celles qui ont des réservations)</label>
+      </div>`;
     const draw = () => {
       $('#admin-plan').innerHTML = renderPlan(planFloor, rooms, {
         statusOf: (r) => (!r.bookable ? 'off' : r.full ? 'taken' : 'free'),
@@ -527,6 +539,42 @@
     }));
     bindPlan($('#admin-plan'), (id) => editRoom(rooms.find((r) => r.id === id)));
     draw();
+
+    $('#plan-export').addEventListener('click', async () => {
+      try {
+        const data = await A.call('/admin/rooms/plan');
+        const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+        const a = Object.assign(document.createElement('a'), { href: url, download: 'plan-chambres.json' });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (err) { A.toast(err.message, 'error'); }
+    });
+    $('#plan-import').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      let data;
+      try {
+        data = JSON.parse(await file.text());
+      } catch {
+        A.toast('Ce fichier n’est pas un plan valide (JSON attendu).', 'error');
+        return;
+      }
+      const n = Array.isArray(data.rooms) ? data.rooms.length : 0;
+      const replace = $('#plan-replace').checked;
+      const ok = await A.confirmBox('Importer ce plan ?',
+        `Le plan actuel sera remplacé par celui du fichier « ${file.name} » (${n} chambre${n > 1 ? 's' : ''}).`
+        + (replace ? ' Les chambres absentes du fichier et sans réservation seront supprimées.' : ''), { ok: 'Importer' });
+      if (!ok) return;
+      try {
+        const r = await A.call('/admin/rooms/plan', { method: 'POST', body: { layout: data.layout, rooms: data.rooms, replace_rooms: replace } });
+        A.toast(`Plan importé : ${r.updated} chambre(s) mise(s) à jour, ${r.created} créée(s)`
+          + (r.removed ? `, ${r.removed} supprimée(s)` : '') + (r.kept ? `, ${r.kept} gardée(s) car réservée(s)` : '') + '.');
+        A.refresh();
+      } catch (err) { A.toast(err.message, 'error'); }
+    });
   }
 
   /* =========================================================

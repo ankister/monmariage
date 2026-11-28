@@ -8,7 +8,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const Database = require('better-sqlite3');
 const { defaultContent, defaultPlaces, defaultGites, EXAMPLE_COUPLE, coupleFromEnv } = require('./seed');
-const { defaultRooms } = require('./rooms-seed');
+const { defaultRooms, defaultLayout } = require('./rooms-seed');
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -189,18 +189,6 @@ const guestCols2 = db.prepare('PRAGMA table_info(guests)').all().map((c) => c.na
 if (!guestCols2.includes('room_priority')) {
   db.exec('ALTER TABLE guests ADD COLUMN room_priority INTEGER NOT NULL DEFAULT 0'); // famille / témoin : prioritaire pour les chambres
 }
-// Ancien texte d'introduction par défaut (vendredi et samedi, ou samedi seul) : une seule formule désormais
-{
-  const row = db.prepare("SELECT value FROM settings WHERE key = 'content'").get();
-  const OLD = 'Le domaine où a lieu la réception propose des chambres. Choisissez la vôtre sur le plan, puis indiquez vos nuits : vendredi et samedi, ou samedi uniquement.';
-  if (row && row.value.includes('samedi uniquement')) {
-    const saved = JSON.parse(row.value);
-    if (saved.onsite?.intro === OLD) {
-      saved.onsite.intro = 'Le domaine où a lieu la réception propose des chambres. Choisissez la vôtre sur le plan et réservez-la pour tout le séjour.';
-      db.prepare("UPDATE settings SET value = ? WHERE key = 'content'").run(JSON.stringify(saved));
-    }
-  }
-}
 
 // Ancien texte par défaut sous le formulaire des chambres : remplacé par la nouvelle formulation
 {
@@ -236,7 +224,11 @@ function seedIfEmpty() {
                               description, x, y, w, h, bed_icon, sort)
                             VALUES (@code, @name, @short_name, @floor, @area, @capacity, @beds, @bath, @private_bath, @baby_bed,
                               @description, @x, @y, @w, @h, @bed_icon, @sort)`);
-    db.transaction(() => defaultRooms().forEach((r) => ins.run(r)))();
+    db.transaction(() => {
+      defaultRooms().forEach((r) => ins.run(r));
+      // Plan d'exemple : seulement pour une installation neuve (un plan déjà importé n'est jamais écrasé)
+      if (!getPrivate('onsite_layout')) setPrivate('onsite_layout', JSON.stringify(defaultLayout()));
+    })();
   }
 }
 seedIfEmpty();

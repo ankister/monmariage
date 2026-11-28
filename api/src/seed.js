@@ -64,7 +64,7 @@ function defaultContent() {
       open: true,
       venue: 'Domaine de la réception (exemple)',
       intro:
-        'Le domaine où a lieu la réception propose des chambres. Choisissez la vôtre sur le plan et réservez-la pour tout le séjour.',
+        'Le domaine où a lieu la réception propose des chambres sur place. Choisissez la vôtre sur le plan et réservez-la pour tout le séjour.',
       note: 'Les modalités de règlement vous seront communiquées par mail rapidement.',
       nights: 2, // nombre de nuits réservées (une seule formule)
       arrival: '', // vide : la dernière nuit est celle du mariage
