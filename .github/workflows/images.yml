@@ -9,6 +9,7 @@ name: Images Docker
 on:
   push:
     branches: [main]
+    tags: ['v*'] # version publiée (ex. v1.0) : images aussi étiquetées avec ce numéro
   workflow_dispatch:
 
 permissions:
@@ -60,5 +61,6 @@ jobs:
           tags: |
             ghcr.io/${{ github.repository_owner }}/monmariage-${{ matrix.service }}:latest
             ghcr.io/${{ github.repository_owner }}/monmariage-${{ matrix.service }}:${{ github.sha }}
+            ${{ startsWith(github.ref, 'refs/tags/v') && format('ghcr.io/{0}/monmariage-{1}:{2}', github.repository_owner, matrix.service, github.ref_name) || '' }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}

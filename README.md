@@ -67,8 +67,11 @@ de toute façon pour respecter l'exigence « facile à prendre en main » ; l'in
 - **Questions fréquentes** (FAQ) en accordéon, entrée « FAQ » dans le menu ; masquée tant qu'aucune question n'a de réponse
 - **Page « Dormir sur place »** (`/dormir-sur-place/`) : plan interactif du lieu de réception
   (rez-de-chaussée et étage, d'après le plan d'architecte), filtres, fiche de chaque chambre avec photos
-  et tarifs, réservation avec prénom, nom, nombre de personnes et formule de nuits
-  (vendredi + samedi, ou samedi seul). Une chambre réservée disparaît des chambres disponibles.
+  et tarifs (par chambre ou par lit pour les dortoirs), mention des chambres **accessibles PMR**, réservation pour
+  **une seule formule** dont le nombre de nuits se règle dans l'admin (e-mail obligatoire, question anti-robot),
+  **priorité famille et témoins** jusqu'à une date choisie (liste d'attente pour les autres).
+  Une chambre réservée disparaît des chambres disponibles.
+- **Page « Où se garer ? »** (`/stationnement/`) : carte de la mairie, de l'église, des parkings et des places PMR
 - Anti-spam : question anti-robot, liste d'invités, champ piège invisible, limitation de débit, code d'invitation optionnel
 - `noindex` : le site n'est pas référencé par les moteurs de recherche
 
