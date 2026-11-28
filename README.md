@@ -76,6 +76,11 @@ Page `/dormir-sur-place/` :
 
 ![Plan interactif des chambres](docs/images/chambres.png)
 
+Le plan livré avec le site est celui d'un **bâtiment d'exemple fictif** (12 chambres sur deux niveaux, ci-dessous).
+Le plan de votre propre lieu s'importe depuis l'administration et reste uniquement sur votre serveur.
+
+![Plan d'exemple : rez-de-chaussée et étage](docs/images/plan-exemple.png)
+
 ### Où se garer ?
 
 Page `/stationnement/`, accessible par un lien placé sous l'itinéraire de la mairie :
