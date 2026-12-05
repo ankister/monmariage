@@ -45,13 +45,16 @@
    * (affichage choisi en CSS : écran étroit et tactile). Ce sont des liens universels https,
    * qui ouvrent l'application installée sur Android comme sur iPhone.
    */
+  const ICON_PIN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+  const ICON_CAR = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M5 11l1.6-4.3A2 2 0 0 1 8.5 5.4h7a2 2 0 0 1 1.9 1.3L19 11a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-4a2 2 0 0 1 2-2zm2.2 0h9.6l-1.2-3.3a.5.5 0 0 0-.5-.3h-6.2a.5.5 0 0 0-.5.3zM7 15.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4zm10 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>';
   function routeLinks(p, navApps) {
     const plain = `<a class="link-btn" href="${esc(directionsUrl(p))}" target="_blank" rel="noopener">Itinéraire →</a>`;
     if (!navApps) return plain;
     return `<span class="route-desktop">${plain}</span>
       <span class="route-apps">
-        <a class="route-app" href="${esc(directionsUrl(p))}" target="_blank" rel="noopener"><span aria-hidden="true">📍</span> Google Maps</a>
-        <a class="route-app" href="${esc(wazeUrl(p))}" target="_blank" rel="noopener"><span aria-hidden="true">🚗</span> Waze</a>
+        <span class="route-label">Y aller avec :</span>
+        <a class="route-app route-gmaps" href="${esc(directionsUrl(p))}" target="_blank" rel="noopener">${ICON_PIN} Google Maps</a>
+        <a class="route-app route-waze" href="${esc(wazeUrl(p))}" target="_blank" rel="noopener">${ICON_CAR} Waze</a>
       </span>`;
   }
 
