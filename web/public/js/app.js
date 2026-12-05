@@ -4,7 +4,7 @@
 'use strict';
 
 (() => {
-  const { esc, api, KINDS, loadAnalytics, renderLogo, makeMap, pinIcon, hasCoords, directionsUrl, formatDateLong, formatDay } = window.MM;
+  const { esc, api, KINDS, loadAnalytics, renderLogo, makeMap, pinIcon, hasCoords, directionsUrl, wazeUrl, formatDateLong, formatDay } = window.MM;
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -40,7 +40,22 @@
   }
 
   /* ---------- Programme / lieux ---------- */
-  function renderPlaces(places) {
+  /**
+   * Lien « Itinéraire ». Option « navApps » : sur téléphone, deux boutons Google Maps et Waze à la place
+   * (affichage choisi en CSS : écran étroit et tactile). Ce sont des liens universels https,
+   * qui ouvrent l'application installée sur Android comme sur iPhone.
+   */
+  function routeLinks(p, navApps) {
+    const plain = `<a class="link-btn" href="${esc(directionsUrl(p))}" target="_blank" rel="noopener">Itinéraire →</a>`;
+    if (!navApps) return plain;
+    return `<span class="route-desktop">${plain}</span>
+      <span class="route-apps">
+        <a class="route-app" href="${esc(directionsUrl(p))}" target="_blank" rel="noopener"><span aria-hidden="true">📍</span> Google Maps</a>
+        <a class="route-app" href="${esc(wazeUrl(p))}" target="_blank" rel="noopener"><span aria-hidden="true">🚗</span> Waze</a>
+      </span>`;
+  }
+
+  function renderPlaces(places, navApps = true) {
     const list = $('#places-list');
     list.innerHTML = places.map((p) => {
       const k = KINDS[p.kind] || KINDS.autre;
@@ -52,7 +67,7 @@
           <h3>${esc(p.name)}</h3>
           ${p.address ? `<p class="muted">${esc(p.address)}</p>` : ''}
           ${p.description ? `<p class="pre">${esc(p.description)}</p>` : ''}
-          <a class="link-btn" href="${esc(directionsUrl(p))}" target="_blank" rel="noopener">Itinéraire →</a>
+          ${routeLinks(p, navApps)}
           ${p.parking_link && state.parking_count ? '<a class="link-btn link-parking" href="/stationnement/">🅿️ Où se garer ? →</a>' : ''}
         </div>
       </li>`;
@@ -396,7 +411,7 @@
     bind('welcome', c.welcome);
     if (c.date_utc) startCountdown(c.date_utc);
 
-    renderPlaces(state.places);
+    renderPlaces(state.places, c.options.nav_apps !== false);
     $('#programme').hidden = !state.places.length;
     renderTheme(c.theme);
     renderMenu(c);

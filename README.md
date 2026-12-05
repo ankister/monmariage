@@ -41,6 +41,7 @@ Le site s'adapte au téléphone, à la tablette et à l'ordinateur.
 
 - **Compte à rebours** en direct, date en toutes lettres, bouton **« Ajouter à mon agenda »** (fichier .ics avec rappel 7 jours avant).
 - **Programme** en frise horaire (mairie, église, séance photos, réception…) avec une **carte** des lieux et un lien d'itinéraire pour chacun.
+  Sur téléphone (Android et iPhone), deux boutons **Google Maps** et **Waze** ouvrent directement l'application avec la route (option désactivable dans l'admin).
 - **Thème** de la journée, code vestimentaire et pastilles de couleurs.
 - **Menu** présenté comme une carte de restaurant.
 - **Hébergements alentour** : carte et fiches avec un bouton « Lien » (site, page de réservation…).
@@ -202,7 +203,7 @@ Liste des chansons proposées par les invités. Si le compte Spotify des mariés
 
 - **Lieux** : programme et positions sur la carte, en un clic sur la carte ; **stationnements** et places PMR.
 - **Gîtes** : hébergements alentour avec lien.
-- **Contenu** : date, textes, thème, menu (étapes réordonnables), FAQ, ouverture des réponses et des réservations, nombre de nuits, priorité famille et témoins, jeux, statistiques Umami.
+- **Contenu** : date, textes, thème, menu (étapes réordonnables), boutons Google Maps et Waze, FAQ, ouverture des réponses et des réservations, nombre de nuits, priorité famille et témoins, jeux, statistiques Umami.
 - **Sécurité** : accès au site par mot de passe invités, code d'invitation, mot de passe administrateur, liens **Google Sheets**.
 
 ---

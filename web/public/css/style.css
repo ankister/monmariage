@@ -110,6 +110,18 @@ h3, h4 { font-family: var(--font-subtitles); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
 .link-btn { font-weight: 700; font-size: .9rem; text-decoration: none; display: inline-block; padding: .35rem 0; }
 .link-btn:hover { text-decoration: underline; }
+/* Itinéraire : boutons Google Maps et Waze, sur téléphone uniquement (écran étroit et tactile) */
+.route-apps { display: none; }
+@media (max-width: 719px) and (pointer: coarse) {
+  .route-desktop { display: none; }
+  .route-apps { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 .2rem; }
+}
+.route-app {
+  display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .5rem 1rem;
+  border: 1.5px solid var(--accent); border-radius: 999px; color: var(--accent);
+  font-weight: 700; font-size: .9rem; text-decoration: none;
+}
+.route-app:active { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 
 /* ---------- Navigation ---------- */
 .topnav {

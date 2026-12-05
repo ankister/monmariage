@@ -679,6 +679,12 @@
         </section>
 
         <section class="panel">
+          <h2>Itinéraires</h2>
+          <label class="switch"><input type="checkbox" name="nav_apps" ${c.options.nav_apps !== false ? 'checked' : ''}><span class="switch-ui" aria-hidden="true"></span><span>Sur téléphone, proposer les boutons « Google Maps » et « Waze » dans le programme</span></label>
+          <p class="muted small">Ils remplacent le lien « Itinéraire » sur les téléphones (Android et iPhone) et ouvrent directement l’application avec la route vers le lieu. Sur ordinateur, le lien « Itinéraire » reste affiché.</p>
+        </section>
+
+        <section class="panel">
           <h2>Questions fréquentes (FAQ)</h2>
           <p class="muted small">Une question sans réponse n’apparaît pas sur le site : vous pouvez la préparer et la compléter plus tard.</p>
           <div id="faq-items"></div>
@@ -796,7 +802,7 @@
         couple: v('couple'), date: v('date'), rsvp_deadline: v('rsvp_deadline'), duration_hours: v('duration_hours'),
         timezone: v('timezone'), welcome: v('welcome'), contact_email: v('contact_email'), contact_phone: v('contact_phone'),
         nights: c.nights || [],
-        options: { rsvp_open: form.elements.rsvp_open.checked, rsvp_guest_list_only: form.elements.rsvp_guest_list_only.checked, games: form.elements.games_menu.checked },
+        options: { rsvp_open: form.elements.rsvp_open.checked, rsvp_guest_list_only: form.elements.rsvp_guest_list_only.checked, games: form.elements.games_menu.checked, nav_apps: form.elements.nav_apps.checked },
         onsite: {
           open: form.elements.onsite_open.checked, venue: v('onsite_venue'), intro: v('onsite_intro'), note: v('onsite_note'),
           nights: v('onsite_nights'), arrival: v('onsite_arrival'),

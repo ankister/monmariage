@@ -68,6 +68,11 @@ window.MM = (() => {
     hasCoords(p)
       ? `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`
       : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.address || p.name)}`;
+  // Lien universel Waze : ouvre l'application sur Android et iPhone (sinon le site ou la boutique d'applications)
+  const wazeUrl = (p) =>
+    hasCoords(p)
+      ? `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`
+      : `https://waze.com/ul?q=${encodeURIComponent(p.address || p.name)}&navigate=yes`;
 
   /* ---------- Dates ---------- */
   function formatDateLong(iso, tz) {
@@ -120,5 +125,5 @@ window.MM = (() => {
     }
   }
 
-  return { esc, api, KINDS, loadAnalytics, renderLogo, makeMap, pinIcon, hasCoords, directionsUrl, formatDateLong, formatTime, formatDay };
+  return { esc, api, KINDS, loadAnalytics, renderLogo, makeMap, pinIcon, hasCoords, directionsUrl, wazeUrl, formatDateLong, formatTime, formatDay };
 })();
