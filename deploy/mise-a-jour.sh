@@ -6,8 +6,9 @@
 #  nouveau, relance la pile. Sinon, ne fait rien.
 #  À coller dans le plugin « User Scripts », planning */10 * * * *.
 #
-#  Le dossier de la pile est trouvé automatiquement (Compose Manager) ;
-#  on peut aussi l'imposer : STACK_DIR=/chemin/vers/la/pile
+#  Le dossier de la pile est trouvé automatiquement (Compose Manager, pile nommée
+#  monmariage, mon_mariage ou mon-mariage) ; on peut aussi l'imposer :
+#  STACK_DIR=/chemin/vers/la/pile  ou  STACK_NAME=nom_de_la_pile
 # =====================================================================
 
 main() {
@@ -20,13 +21,16 @@ main() {
   # Dossier contenant docker-compose.yml : réglage manuel, sinon recherche dans Compose Manager
   local DIR="${STACK_DIR:-}"
   if [ -z "$DIR" ]; then
-    local base cand
+    local base cand n
+    # Noms de pile acceptés : monmariage, mon_mariage, mon-mariage (ou STACK_NAME=…)
     for base in /boot/config/plugins/compose.manager/projects /boot/config/plugins/compose.manager.plus/projects; do
-      cand="$base/$NAME"
-      [ -d "$cand" ] || continue
-      # Pile « indirecte » : le fichier indirect contient le vrai dossier
-      if [ -f "$cand/indirect" ]; then DIR="$(cat "$cand/indirect")"; else DIR="$cand"; fi
-      break
+      for n in ${STACK_NAME:-} "$NAME" mon_mariage mon-mariage; do
+        cand="$base/$n"
+        [ -d "$cand" ] || continue
+        # Pile « indirecte » : le fichier indirect contient le vrai dossier
+        if [ -f "$cand/indirect" ]; then DIR="$(cat "$cand/indirect")"; else DIR="$cand"; fi
+        break 2
+      done
     done
   fi
   if [ -z "$DIR" ] || { [ ! -f "$DIR/docker-compose.yml" ] && [ ! -f "$DIR/compose.yaml" ]; }; then
