@@ -680,7 +680,7 @@
 
         <section class="panel">
           <h2>Itinéraires</h2>
-          <label class="switch"><input type="checkbox" name="nav_apps" ${c.options.nav_apps !== false ? 'checked' : ''}><span class="switch-ui" aria-hidden="true"></span><span>Sur téléphone, proposer les boutons « Google Maps » et « Waze » dans le programme</span></label>
+          <label class="switch"><input type="checkbox" name="nav_apps" ${c.options.nav_apps !== false ? 'checked' : ''}><span class="switch-ui" aria-hidden="true"></span><span>Sur téléphone, proposer les boutons « Google Maps » et « Waze » (programme et page « Où se garer ? »)</span></label>
           <p class="muted small">Ils remplacent le lien « Itinéraire » sur les téléphones (Android et iPhone) et ouvrent directement l’application avec la route vers le lieu. Sur ordinateur, le lien « Itinéraire » reste affiché.</p>
         </section>
 

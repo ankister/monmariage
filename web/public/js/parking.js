@@ -4,7 +4,7 @@
 'use strict';
 
 (() => {
-  const { esc, api, KINDS, loadAnalytics, makeMap, pinIcon, hasCoords, directionsUrl } = window.MM;
+  const { esc, api, KINDS, loadAnalytics, makeMap, pinIcon, hasCoords, routeLinks } = window.MM;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -62,7 +62,7 @@
         ${p.description ? `<p class="pre pk-desc">${esc(p.description)}</p>` : ''}
         <div class="pk-actions">
           ${hasCoords(p) ? `<button type="button" class="link-btn" data-show="${p.id}">Voir sur la carte</button>` : ''}
-          <a class="link-btn" href="${esc(directionsUrl(p))}" target="_blank" rel="noopener">Itinéraire →</a>
+          ${routeLinks(p, state.navApps)}
         </div>
       </article>`).join('') || '<p class="muted center">Aucun stationnement ne correspond à ce filtre.</p>';
   }
@@ -85,7 +85,7 @@
     state.parkings.filter(hasCoords).filter(FILTERS[state.filter]).forEach((p) => {
       const m = L.marker([p.lat, p.lng], { icon: iconOf(p), title: p.name, alt: p.name }).addTo(map)
         .bindPopup(`<strong>${esc(p.name)}</strong><div class="pk-badges">${badges(p)}</div>
-          <a href="${esc(directionsUrl(p))}" target="_blank" rel="noopener">Itinéraire</a>`);
+          <div class="pk-popup-route">${routeLinks(p, state.navApps)}</div>`, { minWidth: 215, autoPanPaddingTopLeft: [48, 12], autoPanPaddingBottomRight: [10, 12] });
       state.markers.set(p.id, m);
       bounds.push([p.lat, p.lng]);
     });
@@ -103,7 +103,7 @@
   async function init() {
     try {
       const data = await api('/parking');
-      Object.assign(state, { places: data.places, parkings: data.parkings });
+      Object.assign(state, { places: data.places, parkings: data.parkings, navApps: data.nav_apps !== false });
       loadAnalytics();
       $$('[data-bind="couple"]').forEach((el) => { el.textContent = data.couple || ''; });
       document.title = `Où se garer ? — Mariage ${data.couple || ''}`;
@@ -116,8 +116,9 @@
         const m = state.markers.get(+b.dataset.show);
         if (!m) return;
         $('#pk-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // La bulle s'ouvre une fois la carte arrivée, pour qu'elle puisse se recentrer en entier
+        state.map.once('moveend', () => m.openPopup());
         state.map.setView(m.getLatLng(), 17);
-        m.openPopup();
       });
       renderList();
       renderMap();

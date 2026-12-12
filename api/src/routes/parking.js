@@ -55,7 +55,8 @@ const publicRouter = express.Router();
 publicRouter.get('/parking', (req, res) => {
   const places = db.prepare(`SELECT id, kind, name, address, lat, lng, time FROM places
                              WHERE kind IN ('mairie', 'eglise') OR parking_link = 1 ORDER BY sort, id`).all();
-  res.json({ intro: intro(), places, parkings: list(), couple: getContent().couple });
+  const c = getContent();
+  res.json({ intro: intro(), places, parkings: list(), couple: c.couple, nav_apps: c.options?.nav_apps !== false });
 });
 
 /* ---------- Administration ---------- */
