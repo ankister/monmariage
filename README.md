@@ -44,7 +44,7 @@ Le site s'adapte au téléphone, à la tablette et à l'ordinateur.
   Sur téléphone (Android et iPhone), deux boutons **Google Maps** et **Waze** ouvrent directement l'application avec la route (option désactivable dans l'admin).
 - **Thème** de la journée, code vestimentaire et pastilles de couleurs.
 - **Menu** présenté comme une carte de restaurant.
-- **Hébergements alentour** : carte et fiches avec un bouton « Lien » (site, page de réservation…).
+- **Hébergements alentour** : carte et fiches avec un bouton « Lien » (site, page de réservation…) et le **temps de trajet en voiture depuis la salle**, calculé automatiquement (OSRM, données OpenStreetMap) ou saisi à la main.
 - **Questions fréquentes** en accordéon ; une question sans réponse reste masquée.
 - **Encarts illustrés « Album photo » et « Jeux »**, cliquables.
 - Les blocs de la page et les liens de la barre de menu se réordonnent ou se masquent depuis l'admin.
@@ -296,6 +296,7 @@ Sur un autre système, la même pile se lance avec `docker compose up -d`, depui
 | `ADMIN_PASSWORD` | Mot de passe provisoire du premier démarrage | à vider ensuite |
 | `ADMIN_PASSWORD_HASH` | Alternative : mot de passe déjà haché | `'scrypt$…'` (apostrophes comprises) |
 | `INVITE_CODE` | Code d'invitation initial (facultatif) | |
+| `ROUTING_URL` | Calculateur d'itinéraires pour les temps de trajet des gîtes (facultatif) | `https://router.project-osrm.org` (par défaut) |
 
 Le mot de passe administrateur n'est lu qu'au **premier démarrage**. Il est ensuite stocké haché dans la base et se change depuis l'admin.
 

@@ -117,6 +117,16 @@
   }
 
   /* ---------- Hébergements alentours (informations + lien) ---------- */
+  /** Trajet en voiture depuis la salle : texte saisi dans l'admin, sinon temps calculé (arrondi). */
+  function driveText(d) {
+    if (!d) return '';
+    if (d.text) return esc(d.text);
+    const min = Math.max(1, Math.round(d.seconds / 60));
+    const time = min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
+    const km = d.meters >= 10000 ? Math.round(d.meters / 1000) : Math.round(d.meters / 100) / 10;
+    return `${time} <small class="muted">(${String(km).replace('.', ',')} km)</small>`;
+  }
+
   function renderGites(gites) {
     $('#gites-list').innerHTML = gites.map((g) => `<article class="card gite">
         <div class="gite-head"><h3>🏡 ${esc(g.name)}</h3></div>
@@ -126,6 +136,7 @@
           ${g.capacity ? `<div><dt>Capacité</dt><dd>${g.capacity} pers.</dd></div>` : ''}
           ${g.price ? `<div><dt>Tarif</dt><dd>${esc(g.price)}</dd></div>` : ''}
           ${g.contact ? `<div><dt>Contact</dt><dd>${esc(g.contact)}</dd></div>` : ''}
+          ${g.drive ? `<div><dt>Depuis la salle</dt><dd>🚗 ${driveText(g.drive)}</dd></div>` : ''}
         </dl>
         <div class="gite-actions">
           ${g.url ? `<a class="btn btn-small btn-primary" href="${esc(g.url)}" target="_blank" rel="noopener">Lien</a>` : ''}

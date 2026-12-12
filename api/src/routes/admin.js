@@ -5,6 +5,7 @@
 
 const express = require('express');
 const { db, getContent, setContent, getPrivate, setPrivate, gitesWithAvailability } = require('../db');
+const { scheduleDriveTimes } = require('../drive');
 const roomRoutes = require('./rooms');
 const siteRoutes = require('./site');
 const gameRoutes = require('./games');
@@ -176,15 +177,18 @@ router.get('/places', (req, res) => res.json(db.prepare('SELECT * FROM places OR
 router.post('/places', (req, res) => {
   const info = db.prepare(`INSERT INTO places (kind, name, address, lat, lng, time, description, sort, parking_link)
     VALUES (@kind, @name, @address, @lat, @lng, @time, @description, @sort, @parking_link)`).run(placeFrom(req.body || {}));
+  scheduleDriveTimes();
   res.json({ id: info.lastInsertRowid });
 });
 router.put('/places/:id', (req, res) => {
   db.prepare(`UPDATE places SET kind=@kind, name=@name, address=@address, lat=@lat, lng=@lng, time=@time,
               description=@description, sort=@sort, parking_link=@parking_link WHERE id=@id`).run({ ...placeFrom(req.body || {}), id: int(req.params.id, 1, 1e9) });
+  scheduleDriveTimes();
   res.json({ ok: true });
 });
 router.delete('/places/:id', (req, res) => {
   db.prepare('DELETE FROM places WHERE id = ?').run(int(req.params.id, 1, 1e9));
+  scheduleDriveTimes();
   res.json({ ok: true });
 });
 
@@ -196,20 +200,23 @@ function giteFrom(b) {
     name, address: str(b.address, 300), lat: num(b.lat, -90, 90), lng: num(b.lng, -180, 180),
     capacity: int(b.capacity ?? 0, 0, 1000, 'Capacité'), price: str(b.price, 100), contact: str(b.contact, 200),
     url: url(b.url), description: str(b.description, 1000), bookable: b.bookable ? 1 : 0,
+    drive_manual: str(b.drive_manual, 40),
     sort: Number.isFinite(+b.sort) ? +b.sort : 0,
   };
 }
 
 router.get('/gites', (req, res) => res.json(gitesWithAvailability()));
 router.post('/gites', (req, res) => {
-  const info = db.prepare(`INSERT INTO gites (name, address, lat, lng, capacity, price, contact, url, description, bookable, sort)
-    VALUES (@name, @address, @lat, @lng, @capacity, @price, @contact, @url, @description, @bookable, @sort)`).run(giteFrom(req.body || {}));
+  const info = db.prepare(`INSERT INTO gites (name, address, lat, lng, capacity, price, contact, url, description, bookable, drive_manual, sort)
+    VALUES (@name, @address, @lat, @lng, @capacity, @price, @contact, @url, @description, @bookable, @drive_manual, @sort)`).run(giteFrom(req.body || {}));
+  scheduleDriveTimes();
   res.json({ id: info.lastInsertRowid });
 });
 router.put('/gites/:id', (req, res) => {
   db.prepare(`UPDATE gites SET name=@name, address=@address, lat=@lat, lng=@lng, capacity=@capacity, price=@price,
-              contact=@contact, url=@url, description=@description, bookable=@bookable, sort=@sort WHERE id=@id`)
+              contact=@contact, url=@url, description=@description, bookable=@bookable, drive_manual=@drive_manual, sort=@sort WHERE id=@id`)
     .run({ ...giteFrom(req.body || {}), id: int(req.params.id, 1, 1e9) });
+  scheduleDriveTimes();
   res.json({ ok: true });
 });
 router.delete('/gites/:id', (req, res) => {

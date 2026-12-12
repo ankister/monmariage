@@ -52,6 +52,8 @@ router.get('/content', (req, res) => {
       id: g.id, name: g.name, address: g.address, lat: g.lat, lng: g.lng, capacity: g.capacity,
       price: g.price, contact: g.contact, url: g.url, description: g.description,
       bookable: g.bookable, remaining: g.remaining,
+      drive: g.drive_manual ? { text: g.drive_manual }
+        : g.drive_seconds != null ? { seconds: g.drive_seconds, meters: g.drive_meters } : null,
     })),
   });
 });

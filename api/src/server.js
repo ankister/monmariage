@@ -81,4 +81,8 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, () => console.log(`[api] à l'écoute sur le port ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`[api] à l'écoute sur le port ${PORT}`);
+  // Temps de trajet gîtes → salle : complète ceux qui manquent, en arrière-plan
+  setTimeout(() => require('./drive').refreshDriveTimes().catch(() => {}), 5000).unref();
+});

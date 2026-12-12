@@ -185,6 +185,14 @@ if (!rbCols.includes('mail_sent_at')) {
 if (!rbCols.includes('priority')) {
   db.exec('ALTER TABLE room_bookings ADD COLUMN priority INTEGER NOT NULL DEFAULT 0'); // réservé par un invité prioritaire
 }
+const giteCols = db.prepare('PRAGMA table_info(gites)').all().map((c) => c.name);
+if (!giteCols.includes('drive_seconds')) {
+  // Trajet en voiture depuis la salle : calculé automatiquement (drive.js) ou saisi à la main (drive_manual)
+  db.exec(`ALTER TABLE gites ADD COLUMN drive_seconds INTEGER;
+           ALTER TABLE gites ADD COLUMN drive_meters INTEGER;
+           ALTER TABLE gites ADD COLUMN drive_key TEXT;
+           ALTER TABLE gites ADD COLUMN drive_manual TEXT NOT NULL DEFAULT ''`);
+}
 const guestCols2 = db.prepare('PRAGMA table_info(guests)').all().map((c) => c.name);
 if (!guestCols2.includes('room_priority')) {
   db.exec('ALTER TABLE guests ADD COLUMN room_priority INTEGER NOT NULL DEFAULT 0'); // famille / témoin : prioritaire pour les chambres

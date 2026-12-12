@@ -425,13 +425,29 @@
     { type: 'map', label: 'Position sur la carte' },
   ];
 
+  /** Temps de trajet calculé automatiquement, en clair pour l'admin. */
+  function driveAuto(g) {
+    if (!g || g.drive_seconds == null) return null;
+    const min = Math.max(1, Math.round(g.drive_seconds / 60));
+    return `${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`} (${(g.drive_meters / 1000).toFixed(1).replace('.', ',')} km)`;
+  }
+
   function editGite(g) {
+    const auto = driveAuto(g);
+    const fields = [...giteFields];
+    fields.splice(fields.findIndex((f) => f.name === 'sort'), 0, {
+      name: 'drive_manual', label: 'Trajet en voiture depuis la salle', full: true,
+      placeholder: auto ? `Automatique : ${auto}` : 'Calcul automatique',
+      help: auto
+        ? `Calculé automatiquement : ${auto}. Écrivez un texte ici (ex. « 15 min ») seulement pour le remplacer.`
+        : 'Calculé automatiquement d’après la position du gîte et celle de la salle de réception (onglet Lieux), quelques secondes après l’enregistrement. Vous pouvez aussi écrire le temps vous-même.',
+    });
     openModal({
       title: g ? 'Modifier l’hébergement' : 'Ajouter un hébergement',
-      html: `<div class="grid-2">${giteFields.map((f) => fieldHtml(f, f.type === 'map' ? g : g?.[f.name])).join('')}</div>`,
+      html: `<div class="grid-2">${fields.map((f) => fieldHtml(f, f.type === 'map' ? g : g?.[f.name])).join('')}</div>`,
       afterOpen: (root) => setupMapPicker(root, defaultCenter),
       onSubmit: async (root) => {
-        const data = readForm(root, giteFields);
+        const data = readForm(root, fields);
         if (g) await call(`/admin/gites/${g.id}`, { method: 'PUT', body: data });
         else await call('/admin/gites', { method: 'POST', body: data });
         toast('Hébergement enregistré');
@@ -456,7 +472,8 @@
           <span class="row-icon" aria-hidden="true">🏡</span>
           <span class="row-main"><strong>${esc(g.name)}</strong>
             <small>${esc(g.address || 'Adresse non renseignée')}${hasCoords(g) ? '' : ' · ⚠️ pas de position sur la carte'}</small>
-            <small>${g.url ? `🔗 ${esc(g.url)}` : '⚠️ Aucun lien : le bouton « Lien » n’apparaît pas'}</small></span>
+            <small>${g.url ? `🔗 ${esc(g.url)}` : '⚠️ Aucun lien : le bouton « Lien » n’apparaît pas'}</small>
+            <small>🚗 ${g.drive_manual ? esc(g.drive_manual) : driveAuto(g) ? `${esc(driveAuto(g))} depuis la salle` : hasCoords(g) ? 'Trajet depuis la salle : calcul en attente' : 'Trajet : placez le gîte sur la carte'}</small></span>
           <span class="row-chevron" aria-hidden="true">›</span></button>`).join('') || '<p class="empty">Aucun hébergement. Ajoutez-en un avec le bouton ci-dessus.</p>'}
       </div>`;
     $('#add-gite').addEventListener('click', () => editGite(null));
